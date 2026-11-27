@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>WattWise — Smart Building Energy Simulator</title>
+  <style>
+    :root {
+      --bg:#0b1120; --panel:#121d2e; --panel-2:#172438; --panel-3:#1c2b40;
+      --line:rgba(180,205,229,.12); --text:#eaf0f6; --muted:#91a2b8;
+      --teal:#39d0c3; --lime:#b9f36b; --amber:#ffb84d; --red:#ff647c;
+      --blue:#79aefc; --shadow:0 16px 40px rgba(0,0,0,.24); --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at 65% -15%,rgba(57,208,195,.12),transparent 32%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,select{font:inherit} button{cursor:pointer}
+    .app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+    aside{border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;background:rgba(10,17,31,.82)}
+    .brand{display:flex;align-items:center;gap:11px;padding:2px 10px 28px}
+    .brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--teal),#16867f);display:grid;place-items:center;color:#062523;font-size:21px;font-weight:900;box-shadow:0 7px 24px rgba(57,208,195,.22)}
+    .brand h1{font-size:17px;letter-spacing:.2px;margin:0}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.6px;text-transform:uppercase;margin-top:1px}
+    .nav-label{font-size:10px;color:#61748d;text-transform:uppercase;letter-spacing:1.7px;padding:10px 12px 8px}
+    .nav{display:grid;gap:5px}
+    .nav button{border:0;background:transparent;color:#a9b8ca;text-align:left;padding:11px 13px;border-radius:11px;display:flex;align-items:center;gap:12px;transition:.2s}
+    .nav button:hover{background:rgba(255,255,255,.045);color:var(--text)}.nav button.active{background:rgba(57,208,195,.12);color:var(--teal);box-shadow:inset 2px 0 var(--teal)}
+    .nav .ico{width:18px;text-align:center;font-size:16px}
+    .aside-bottom{margin-top:auto}.system-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,rgba(57,208,195,.09),rgba(57,208,195,.015))}
+    .system-card strong{font-size:12px}.system-card p{margin:5px 0 10px;color:var(--muted);font-size:11px}.online{display:flex;align-items:center;gap:7px;color:var(--lime);font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+    main{padding:26px 32px 34px;max-width:1600px;width:100%;margin:0 auto}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:25px}
+    .eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.8px;color:var(--teal);font-weight:700}.title{font-size:25px;line-height:1.2;margin:5px 0 0;letter-spacing:-.7px}.sub{color:var(--muted);margin:6px 0 0;font-size:12px}
+    .top-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.pill{background:rgba(57,208,195,.09);border:1px solid rgba(57,208,195,.2);border-radius:999px;padding:8px 12px;color:var(--teal);font-size:11px;display:flex;gap:7px;align-items:center}
+    .btn{border:1px solid var(--line);background:var(--panel-2);color:var(--text);padding:9px 13px;border-radius:10px;font-size:11px;transition:.2s}.btn:hover{border-color:rgba(57,208,195,.45);transform:translateY(-1px)}.btn.primary{background:var(--teal);border-color:var(--teal);color:#072321;font-weight:800}.btn.primary:hover{filter:brightness(1.08)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .live-dot{width:6px;height:6px;border-radius:50%;background:var(--lime);display:inline-block;box-shadow:0 0 9px var(--lime);animation:pulse 1.6s infinite}@keyframes pulse{50%{opacity:.35;box-shadow:0 0 2px var(--lime)}}
+    .grid{display:grid;gap:15px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.card{background:linear-gradient(145deg,rgba(24,38,58,.96),rgba(17,28,45,.96));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .kpi{padding:17px 18px;position:relative;overflow:hidden}.kpi:after{content:"";position:absolute;width:100px;height:100px;border-radius:50%;right:-36px;top:-45px;background:var(--glow,rgba(57,208,195,.1));filter:blur(2px)}
+    .kpi-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}.kpi-icon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(57,208,195,.1);color:var(--teal);font-size:15px}
+    .kpi-value{font-size:27px;font-weight:750;letter-spacing:-.8px;margin:11px 0 2px}.kpi-foot{font-size:10px;color:var(--muted)}.up{color:var(--amber)}.good{color:var(--lime)}
+    .content-grid{grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);align-items:stretch}.panel{padding:18px 19px}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}.panel-title{font-size:13px;font-weight:700;margin:0}.panel-sub{font-size:10px;color:var(--muted);margin:3px 0 0}.select{background:var(--panel-3);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:7px 9px;font-size:10px;outline:none}
+    .chart-wrap{height:215px;position:relative}.chart-wrap svg{width:100%;height:100%;overflow:visible}.axis{stroke:rgba(180,205,229,.15);stroke-width:1}.axis-text{fill:#71839a;font-size:9px}.chart-line{fill:none;stroke:var(--teal);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.chart-area{fill:url(#areaFill)}.chart-point{fill:var(--teal);stroke:#122033;stroke-width:2}.chart-legend{display:flex;gap:15px;align-items:center;margin-top:9px;color:var(--muted);font-size:10px}.legend-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+    .side-stack{display:grid;gap:15px;grid-template-rows:1fr 1fr}.donut-row{display:flex;align-items:center;gap:20px;padding:7px 3px 3px}.donut{width:128px;height:128px;border-radius:50%;position:relative;flex:0 0 auto;background:conic-gradient(var(--teal) 0 43%,var(--blue) 43% 69%,var(--amber) 69% 86%,#8b7cf6 86% 100%)}.donut:after{content:"";position:absolute;inset:17px;background:var(--panel);border-radius:50%}.donut-center{position:absolute;inset:0;z-index:1;display:grid;place-content:center;text-align:center}.donut-center strong{font-size:20px}.donut-center small{font-size:9px;color:var(--muted)}.legend-list{display:grid;gap:9px;flex:1;min-width:0}.legend-item{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:var(--muted)}.legend-item span:first-child{display:flex;align-items:center;gap:7px;color:#b8c5d4}.legend-item b{color:var(--text);font-size:10px}
+    .lower-grid{grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);margin-top:16px}.rooms-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.room{padding:15px;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:14px;min-width:0}.room-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.room-name{font-size:12px;font-weight:700}.room-meta{font-size:10px;color:var(--muted);margin-top:3px}.room-power{text-align:right;font-weight:750;font-size:17px}.room-power small{display:block;color:var(--muted);font-size:9px;font-weight:500}.room-tags{display:flex;gap:6px;margin:12px 0 10px;flex-wrap:wrap}.tag{font-size:9px;padding:4px 7px;border-radius:6px;background:rgba(121,174,252,.1);color:#9dc1ff}.tag.warn{background:rgba(255,184,77,.11);color:var(--amber)}.tag.off{background:rgba(145,162,184,.1);color:#8fa0b5}.room-controls{display:flex;justify-content:space-between;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:10px}.control{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:9px;white-space:nowrap}.switch{width:29px;height:16px;border-radius:20px;border:0;background:#34445a;position:relative;padding:0;transition:.2s}.switch:after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#9aabc0;transition:.2s}.switch.on{background:rgba(57,208,195,.55)}.switch.on:after{left:15px;background:#eafffc}
+    .alert-list{display:grid;gap:10px}.alert{display:flex;gap:10px;padding:10px;border:1px solid rgba(255,100,124,.18);background:rgba(255,100,124,.055);border-radius:11px}.alert-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:rgba(255,100,124,.12);color:var(--red);flex:0 0 auto}.alert strong{font-size:10px;display:block}.alert p{margin:2px 0 0;color:var(--muted);font-size:9px;line-height:1.45}.no-alert{color:var(--lime);background:rgba(185,243,107,.06);border:1px solid rgba(185,243,107,.15);padding:15px;border-radius:11px;font-size:11px}
+    .section{display:none}.section.active{display:block}.rooms-page-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.insights-grid{grid-template-columns:1fr 1fr}.insight{padding:20px}.insight h3{font-size:12px;margin:0 0 6px}.insight p{color:var(--muted);font-size:11px;margin:0;line-height:1.6}.big-insight{font-size:25px;font-weight:800;color:var(--lime);margin:12px 0 2px}.bar-list{display:grid;gap:13px;margin-top:15px}.bar-row{display:grid;grid-template-columns:90px 1fr 42px;gap:9px;align-items:center;color:var(--muted);font-size:10px}.bar-track{height:8px;background:#26364a;border-radius:99px;overflow:hidden}.bar-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--lime));border-radius:99px}
+    .footer{display:flex;justify-content:space-between;gap:10px;color:#64758b;font-size:9px;margin-top:22px;padding:0 3px}.toast{position:fixed;right:24px;bottom:24px;z-index:20;background:#1b2a3e;border:1px solid rgba(57,208,195,.34);box-shadow:var(--shadow);padding:13px 16px;border-radius:12px;max-width:320px;font-size:11px;opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:translateY(0)}
+    @media(max-width:1050px){.app{grid-template-columns:195px minmax(0,1fr)}main{padding:23px 20px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid,.lower-grid{grid-template-columns:1fr}.side-stack{grid-template-columns:1fr 1fr;grid-template-rows:auto}}
+    @media(max-width:700px){.app{display:block}aside{position:sticky;top:0;z-index:10;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);display:flex;flex-direction:row;align-items:center;justify-content:space-between}.brand{padding:0}.brand-mark{width:32px;height:32px}.brand h1{font-size:14px}.brand small{font-size:8px}.nav-label,.aside-bottom{display:none}.nav{display:flex}.nav button{padding:8px;border-radius:9px}.nav button .nav-text{display:none}.nav .ico{width:auto}main{padding:21px 13px}.topbar{align-items:flex-start;flex-direction:column}.title{font-size:22px}.top-actions{width:100%}.kpis{gap:9px}.kpi{padding:13px}.kpi-value{font-size:22px}.side-stack{grid-template-columns:1fr}.rooms-grid,.rooms-page-grid,.insights-grid{grid-template-columns:1fr}.panel{padding:15px}.footer{flex-direction:column}.donut-row{gap:12px}.donut{width:112px;height:112px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="brand-mark">ϟ</div><div><h1>WattWise</h1><small>Smart building energy</small></div></div>
+    <div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="active" data-page="overview"><span class="ico">▦</span><span class="nav-text">Overview</span></button>
+        <button data-page="rooms"><span class="ico">▤</span><span class="nav-text">Rooms & devices</span></button>
+        <button data-page="insights"><span class="ico">⌁</span><span class="nav-text">Insights</span></button>
+      </nav>
+    </div>
+    <div class="aside-bottom"><div class="system-card"><strong>Simulation status</strong><p>Virtual building · 4 monitored zones</p><div class="online"><span class="dot"></span> All systems operational</div></div></div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div><div class="eyebrow">Energy intelligence / Demo environment</div><h2 class="title" id="pageTitle">Building overview</h2><p class="sub" id="pageSub">A live look at how your building uses energy.</p></div>
+      <div class="top-actions"><div class="pill"><span class="live-dot" id="liveDot"></span><span id="liveLabel">SIMULATION LIVE</span></div><button class="btn" id="pauseBtn">Ⅱ Pause</button><button class="btn" id="resetBtn">↺ Reset</button><button class="btn primary" id="optimizeBtn">⚡ Optimize building</button></div>
+    </header>
+
+    <section class="section active" id="overviewPage">
+      <div class="grid kpis">
+        <article class="card kpi" style="--glow:rgba(57,208,195,.12)"><div class="kpi-head">Current power <span class="kpi-icon">ϟ</span></div><div class="kpi-value" id="kpiPower">2.48 <small style="font-size:12px;color:var(--muted)">kW</small></div><div class="kpi-foot"><span class="good" id="powerTrend">● Live estimate</span> · across all rooms</div></article>
+        <article class="card kpi" style="--glow:rgba(121,174,252,.12)"><div class="kpi-head">Energy today <span class="kpi-icon" style="color:var(--blue);background:rgba(121,174,252,.1)">◷</span></div><div class="kpi-value" id="kpiEnergy">18.6 <small style="font-size:12px;color:var(--muted)">kWh</small></div><div class="kpi-foot">Simulated daily consumption</div></article>
+        <article class="card kpi" style="--glow:rgba(255,184,77,.1)"><div class="kpi-head">Estimated cost <span class="kpi-icon" style="color:var(--amber);background:rgba(255,184,77,.1)">₹</span></div><div class="kpi-value" id="kpiCost">₹148</div><div class="kpi-foot">At <span id="tariffLabel">₹8.00</span> per kWh</div></article>
+        <article class="card kpi" style="--glow:rgba(185,243,107,.1)"><div class="kpi-head">Efficiency score <span class="kpi-icon" style="color:var(--lime);background:rgba(185,243,107,.1)">✳</span></div><div class="kpi-value" id="kpiEfficiency">76<span style="font-size:13px;color:var(--muted)">/100</span></div><div class="kpi-foot"><span class="good" id="efficiencyNote">Good performance</span> · simulated</div></article>
+      </div>
+
+      <div class="grid content-grid">
+        <article class="card panel">
+          <div class="panel-head"><div><h3 class="panel-title">Energy consumption</h3><p class="panel-sub">Estimated building demand across the day</p></div><select class="select" id="chartRange"><option value="day">Today · hourly</option><option value="week">Last 7 days · daily</option></select></div>
+          <div class="chart-wrap"><svg id="energyChart" viewBox="0 0 680 220" role="img" aria-label="Energy consumption line chart"></svg></div>
+          <div class="chart-legend"><span><i class="legend-dot" style="background:var(--teal)"></i>Building energy demand</span><span><i class="legend-dot" style="background:var(--amber)"></i>Peak usage window</span></div>
+        </article>
+        <div class="side-stack">
+          <article class="card panel"><div class="panel-head"><div><h3 class="panel-title">Energy by appliance</h3><p class="panel-sub">Share of current simulated load</p></div></div><div class="donut-row"><div class="donut" id="donut"><div class="donut-center"><strong id="donutTotal">2.48</strong><small>kW total</small></div></div><div class="legend-list" id="applianceLegend"></div></div></article>
+          <article class="card panel"><div class="panel-head"><div><h3 class="panel-title">Building snapshot</h3><p class="panel-sub">Current occupancy and device status</p></div><span class="pill" style="padding:5px 8px;font-size:9px">4 ZONES</span></div><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><div><div style="font-size:22px;font-weight:750" id="occupiedCount">3/4</div><div class="panel-sub">Rooms occupied</div></div><div><div style="font-size:22px;font-weight:750" id="activeCount">6</div><div class="panel-sub">Devices active</div></div><div><div style="font-size:22px;font-weight:750;color:var(--amber)" id="alertCount">2</div><div class="panel-sub">Waste alerts</div></div><div><div style="font-size:22px;font-weight:750;color:var(--lime)" id="savedToday">0.0</div><div class="panel-sub">kWh saved today</div></div></div></article>
+        </div>
+      </div>
+
+      <div class="grid lower-grid">
+        <article class="card panel"><div class="panel-head"><div><h3 class="panel-title">Room energy usage</h3><p class="panel-sub">Control devices and see their impact instantly</p></div><button class="btn" data-goto="rooms">Manage rooms ↗</button></div><div class="grid rooms-grid" id="overviewRooms"></div></article>
+        <article class="card panel"><div class="panel-head"><div><h3 class="panel-title">Energy waste alerts</h3><p class="panel-sub">The simulator looks for avoidable usage</p></div><span class="pill" style="padding:5px 8px;font-size:9px" id="alertPill">ATTENTION</span></div><div class="alert-list" id="alertList"></div></article>
+      </div>
+    </section>
+
+    <section class="section" id="roomsPage">
+      <div class="card panel"><div class="panel-head"><div><h3 class="panel-title">Rooms & connected devices</h3><p class="panel-sub">Change occupancy and appliance states to simulate building operations.</p></div><button class="btn" id="randomizeBtn">⟳ Randomize scenario</button></div><div class="grid rooms-page-grid" id="allRooms"></div></div>
+    </section>
+
+    <section class="section" id="insightsPage">
+      <div class="grid insights-grid">
+        <article class="card insight"><div class="eyebrow">Optimization opportunity</div><h3>Estimated avoidable load</h3><div class="big-insight" id="avoidableLoad">0.00 kW</div><p>Power currently used by devices in unoccupied rooms. Switch them off to reduce simulated waste.</p></article>
+        <article class="card insight"><div class="eyebrow">Cost model</div><h3>Electricity tariff</h3><div style="display:flex;align-items:baseline;gap:8px;margin:10px 0"><span style="font-size:25px;font-weight:800" id="tariffBig">₹8.00</span><span style="color:var(--muted);font-size:11px">per kWh</span></div><p>This is an editable demo assumption, not a current utility tariff. Change it to explore different cost scenarios.</p><div style="display:flex;gap:8px;align-items:center;margin-top:14px"><input id="tariffInput" type="number" min="0" step="0.5" value="8" class="select" style="width:95px"/><button class="btn" id="applyTariff">Apply tariff</button></div></article>
+        <article class="card insight"><div class="eyebrow">Performance</div><h3>Room consumption comparison</h3><div class="bar-list" id="roomBars"></div></article>
+        <article class="card insight"><div class="eyebrow">Simulation assumptions</div><h3>How WattWise Beta estimates energy</h3><p>Each device has a configurable-style demo power rating. Current power is the sum of active device loads. Daily energy is a simulated running total plus a starting baseline. Cost equals daily kWh multiplied by the editable tariff. Savings are estimated from the devices switched off by optimization.</p></article>
+      </div>
+    </section>
+    <div class="footer"><span>WATTWISE BETA · SIMULATED DATA · NOT CONNECTED TO REAL METERS</span><span>Prototype for ESC IME CCA1 · Energy intelligence demo</span></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const initialRooms = [
+    {id:'classroom',name:'Classroom 204',type:'Learning space',occupancy:true,temp:25.8,ac:true,lights:true,computers:false,power:{ac:1.50,lights:.18,computers:.0}},
+    {id:'lab',name:'Computer Lab',type:'Technical space',occupancy:true,temp:23.2,ac:true,lights:true,computers:true,power:{ac:1.25,lights:.24,computers:.72}},
+    {id:'library',name:'Central Library',type:'Quiet zone',occupancy:false,temp:27.1,ac:false,lights:true,computers:false,power:{ac:1.10,lights:.20,computers:.0}},
+    {id:'office',name:'Admin Office',type:'Work space',occupancy:true,temp:24.4,ac:false,lights:true,computers:true,power:{ac:.95,lights:.16,computers:.36}}
+  ];
+  let rooms = structuredClone(initialRooms), live = true, tariff = 8, saved = 0, dailyEnergy = 18.6, chartRange = 'day', tick=0;
+  const pageMeta = {overview:['Building overview','A live look at how your building uses energy.'],rooms:['Rooms & devices','Manage simulated spaces and connected appliances.'],insights:['Energy insights','Understand usage, optimization opportunities, and cost assumptions.']};
+  const fmt = (n,d=2) => Number(n).toFixed(d);
+  const devicePower = r => (r.ac?r.power.ac:0)+(r.lights?r.power.lights:0)+(r.computers?r.power.computers:0);
+  const totalPower = () => rooms.reduce((s,r)=>s+devicePower(r),0);
+  const activeDevices = () => rooms.reduce((s,r)=>s+Number(r.ac)+Number(r.lights)+Number(r.computers),0);
+  const occupied = () => rooms.filter(r=>r.occupancy).length;
+  const roomWaste = r => !r.occupancy ? devicePower(r) : 0;
+  const totalWaste = () => rooms.reduce((s,r)=>s+roomWaste(r),0);
+  const efficiency = () => Math.max(42,Math.min(99,Math.round(96-(totalWaste()/Math.max(totalPower(),.1))*48)));
+  const toast = msg => { $('toast').textContent=msg; $('toast').classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>$('toast').classList.remove('show'),2800); };
+  function roomCard(r){
+    const p=devicePower(r), waste=!r.occupancy && p>.01;
+    const tags=[`🌡 ${fmt(r.temp,1)}°C`,r.occupancy?'● Occupied':'○ Unoccupied',r.ac?'AC ON':'AC OFF',r.lights?'Lights ON':'Lights OFF'];
+    return `<article class="room"><div class="room-top"><div><div class="room-name">${r.name}</div><div class="room-meta">${r.type}</div></div><div class="room-power">${fmt(p)} <small>kW</small></div></div><div class="room-tags">${tags.map((t,i)=>`<span class="tag ${i===1&&!r.occupancy?'warn':''} ${i>1&&t.includes('OFF')?'off':''}">${t}</span>`).join('')}${waste?'<span class="tag warn">⚠ Waste</span>':''}</div><div class="room-controls"><label class="control">Occupied <button class="switch ${r.occupancy?'on':''}" data-action="occupancy" data-room="${r.id}" aria-label="Toggle occupancy for ${r.name}" aria-pressed="${r.occupancy}"></button></label><label class="control">AC <button class="switch ${r.ac?'on':''}" data-action="ac" data-room="${r.id}" aria-label="Toggle AC for ${r.name}" aria-pressed="${r.ac}"></button></label><label class="control">Lights <button class="switch ${r.lights?'on':''}" data-action="lights" data-room="${r.id}" aria-label="Toggle lights for ${r.name}" aria-pressed="${r.lights}"></button></label><label class="control">PCs <button class="switch ${r.computers?'on':''}" data-action="computers" data-room="${r.id}" aria-label="Toggle computers for ${r.name}" aria-pressed="${r.computers}"></button></label></div></article>`;
+  }
+  function alerts(){
+    const list=rooms.filter(r=>!r.occupancy&&devicePower(r)>.01);
+    if(!list.length) return '<div class="no-alert">✓ No avoidable usage detected. Your unoccupied rooms are energy-conscious.</div>';
+    return list.map(r=>`<div class="alert"><div class="alert-icon">⚠</div><div><strong>${r.name} is unoccupied</strong><p>${[r.ac&&'AC',r.lights&&'lighting',r.computers&&'computers'].filter(Boolean).join(', ')} running · ${fmt(devicePower(r))} kW potentially avoidable</p></div></div>`).join('');
+  }
+  function makeSeries(){
+    if(chartRange==='week') return {labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],values:[15.4,17.1,16.2,19.3,18.1,12.8,14.6].map(v=>v*(totalPower()/2.48))};
+    const vals=[.25,.2,.18,.17,.2,.35,.65,1.1,1.65,2.05,2.3,2.15,2.35,2.1,2.3,2.25,1.9,1.65,1.35,1.1,.8,.6,.4,.3];
+    const scale=Math.max(.35,totalPower()/2.48);
+    return {labels:['12a','2a','4a','6a','8a','10a','12p','2p','4p','6p','8p','10p'],values:Array.from({length:12},(_,i)=>((vals[i*2]+vals[i*2+1])/2)*scale)};
+  }
+  function drawChart(){
+    const {labels,values}=makeSeries(), W=680,H=220,left=38,right=12,top=12,bottom=28, max=Math.max(3,...values)*1.15;
+    const x=i=>left+i*(W-left-right)/(values.length-1), y=v=>top+(H-top-bottom)*(1-v/max);
+    const pts=values.map((v,i)=>`${x(i)},${y(v)}`).join(' '), area=`${left},${H-bottom} ${pts} ${W-right},${H-bottom}`;
+    const yTicks=4, grid=Array.from({length:yTicks+1},(_,i)=>{const v=max*i/yTicks, yy=y(v);return `<line class="axis" x1="${left}" x2="${W-right}" y1="${yy}" y2="${yy}"/><text class="axis-text" x="${left-9}" y="${yy+3}" text-anchor="end">${fmt(v,1)}</text>`}).join('');
+    const xLabels=labels.map((l,i)=>`<text class="axis-text" x="${x(i)}" y="${H-7}" text-anchor="middle">${l}</text>`).join('');
+    const peakIndex=values.indexOf(Math.max(...values));
+    $('energyChart').innerHTML=`<defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#39d0c3" stop-opacity=".28"/><stop offset="100%" stop-color="#39d0c3" stop-opacity="0"/></linearGradient></defs>${grid}<polygon class="chart-area" points="${area}"/><polyline class="chart-line" points="${pts}"/><circle cx="${x(peakIndex)}" cy="${y(values[peakIndex])}" r="5" fill="#ffb84d" stroke="#172438" stroke-width="2"/>${values.map((v,i)=>i%3===0?`<circle class="chart-point" cx="${x(i)}" cy="${y(v)}" r="3.2"/>`: '').join('')}${xLabels}`;
+  }
+  function render(){
+    const p=totalPower(), e=dailyEnergy, cost=e*tariff, waste=totalWaste(), eff=efficiency();
+    $('kpiPower').innerHTML=`${fmt(p)} <small style="font-size:12px;color:var(--muted)">kW</small>`;
+    $('kpiEnergy').innerHTML=`${fmt(e,1)} <small style="font-size:12px;color:var(--muted)">kWh</small>`;
+    $('kpiCost').textContent=`₹${fmt(cost,0)}`;$('tariffLabel').textContent=`₹${fmt(tariff)}`;
+    $('kpiEfficiency').innerHTML=`${eff}<span style="font-size:13px;color:var(--muted)">/100</span>`;
+    $('efficiencyNote').textContent=eff>=85?'Excellent performance':eff>=70?'Good performance':'Optimization recommended';
+    $('occupiedCount').textContent=`${occupied()}/4`;$('activeCount').textContent=activeDevices();$('alertCount').textContent=rooms.filter(r=>!r.occupancy&&devicePower(r)>.01).length;$('savedToday').textContent=fmt(saved,1);
+    $('alertList').innerHTML=alerts();$('alertPill').textContent=totalWaste()>.01?'ATTENTION':'ALL CLEAR';
+    $('overviewRooms').innerHTML=rooms.map(roomCard).join('');$('allRooms').innerHTML=rooms.map(roomCard).join('');
+    $('donutTotal').textContent=fmt(p);
+    const ac=rooms.reduce((s,r)=>s+(r.ac?r.power.ac:0),0), lights=rooms.reduce((s,r)=>s+(r.lights?r.power.lights:0),0), pcs=rooms.reduce((s,r)=>s+(r.computers?r.power.computers:0),0);
+    const parts=[['HVAC',ac,'#39d0c3'],['Lighting',lights,'#79aefc'],['Computers',pcs,'#ffb84d'],['Other',0,'#8b7cf6']];
+    const sum=parts.reduce((s,a)=>s+a[1],0)||1;let start=0;const stops=parts.map(a=>{const from=start;start+=a[1]/sum*100;return `${a[2]} ${from}% ${start}%`}).join(', ');
+    $('donut').style.background=`conic-gradient(${stops})`;
+    $('applianceLegend').innerHTML=parts.filter(a=>a[1]>.005).map(a=>`<div class="legend-item"><span><i class="legend-dot" style="background:${a[2]}"></i>${a[0]}</span><b>${fmt(a[1])} kW</b></div>`).join('');
+    $('avoidableLoad').textContent=`${fmt(waste)} kW`;$('tariffBig').textContent=`₹${fmt(tariff)}`;
+    const max=Math.max(.1,...rooms.map(devicePower));$('roomBars').innerHTML=rooms.map(r=>`<div class="bar-row"><span>${r.name.replace('Classroom ','Class. ')}</span><div class="bar-track"><div class="bar-fill" style="width:${devicePower(r)/max*100}%"></div></div><b style="text-align:right;color:var(--text)">${fmt(devicePower(r))}</b></div>`).join('');
+    $('tariffInput').value=tariff;drawChart();
+  }
+  function switchDevice(roomId,action){const r=rooms.find(x=>x.id===roomId);if(!r)return;r[action]=!r[action];if(action==='occupancy'&&r.occupancy){r.temp=Math.max(22,r.temp-.3)}render();}
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-action]');if(b){switchDevice(b.dataset.room,b.dataset.action);return;}
+    const nav=e.target.closest('[data-page]');if(nav){showPage(nav.dataset.page);return;}
+    const go=e.target.closest('[data-goto]');if(go){showPage(go.dataset.goto);return;}
+  });
+  function showPage(name){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));$(name+'Page').classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));$('pageTitle').textContent=pageMeta[name][0];$('pageSub').textContent=pageMeta[name][1];}
+  $('pauseBtn').addEventListener('click',()=>{live=!live;$('pauseBtn').textContent=live?'Ⅱ Pause':'▶ Resume';$('liveLabel').textContent=live?'SIMULATION LIVE':'SIMULATION PAUSED';$('liveDot').style.opacity=live?'1':'.25';toast(live?'Simulation resumed':'Simulation paused');});
+  $('resetBtn').addEventListener('click',()=>{rooms=structuredClone(initialRooms);dailyEnergy=18.6;saved=0;tariff=8;live=true;$('pauseBtn').textContent='Ⅱ Pause';$('liveLabel').textContent='SIMULATION LIVE';$('liveDot').style.opacity='1';render();toast('Simulation reset to the starting scenario');});
+  $('optimizeBtn').addEventListener('click',()=>{let switched=0, savedNow=0;rooms.forEach(r=>{if(!r.occupancy){if(r.ac){savedNow+=r.power.ac;r.ac=false;switched++;}if(r.lights){savedNow+=r.power.lights;r.lights=false;switched++;}if(r.computers){savedNow+=r.power.computers;r.computers=false;switched++;}}});if(switched){saved+=savedNow*.5;dailyEnergy=Math.max(0,dailyEnergy-savedNow*.25);render();toast(`Optimization complete: ${switched} device(s) switched off · ${fmt(savedNow)} kW load reduced.`);}else toast('No unnecessary device usage found. Building is optimized!');});
+  $('chartRange').addEventListener('change',e=>{chartRange=e.target.value;drawChart();});
+  $('randomizeBtn').addEventListener('click',()=>{rooms.forEach(r=>{r.occupancy=Math.random()>.32;r.ac=Math.random()>.3;r.lights=Math.random()>.16;r.computers=Math.random()>.55;r.temp=21+Math.random()*9});render();toast('A new building scenario has been generated');});
+  $('applyTariff').addEventListener('click',()=>{const v=Number($('tariffInput').value);if(!Number.isFinite(v)||v<0){toast('Enter a valid non-negative tariff');return;}tariff=v;render();toast(`Tariff updated to ₹${fmt(tariff)} per kWh`);});
+  setInterval(()=>{if(!live)return;tick++;rooms.forEach(r=>{r.temp=Math.max(20,Math.min(32,r.temp+(Math.random()-.5)*.24));});dailyEnergy+=totalPower()/3600*(Math.random()*.8+.6);if(tick%5===0){const r=rooms[Math.floor(Math.random()*rooms.length)];if(Math.random()>.55)r.temp=Math.max(20,Math.min(32,r.temp+(Math.random()-.5)*1.4));}render();},2500);
+  render();
+})();
+</script>
+</body>
+</html>
