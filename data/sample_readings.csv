@@ -1,0 +1,5 @@
+room,occupancy,ac_kw,lights_kw,computers_kw
+Classroom 204,true,1.50,0.18,0.00
+Computer Lab,true,1.25,0.24,0.72
+Central Library,false,0.00,0.20,0.00
+Admin Office,true,0.00,0.16,0.36
